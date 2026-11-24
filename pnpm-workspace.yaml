@@ -3,7 +3,7 @@ packages:
   - packages/vue3
 
 overrides:
-  vitepress>vite: 6.4.4
+  vitepress>vite: 6.4.5
 
 allowBuilds:
   core-js: false

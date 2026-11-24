@@ -49,4 +49,8 @@ Only stable Vue 3 releases are marked as the latest GitHub Release. Vue 2 releas
 
 Dependabot remains configured for security updates. Vue major-version upgrades require manual review, and the minimum-version test aliases must stay pinned to the documented compatibility baseline. Dependency updates must include the pnpm lockfile and pass the same checks as other changes.
 
+VitePress uses a scoped `vitepress>vite` override for Vite 6.4.5, including the [file-deny query bypass fix](https://github.com/advisories/GHSA-8g5g-mxqh-grgj). Keep this override until VitePress supports a patched version directly; verify documentation development, builds and browser tests when changing it. The library build continues to use Vite 8.
+
+The [Vue 2 template-parser advisory](https://github.com/advisories/GHSA-5j4c-8p2g-v4jx) is accepted for the development and minimum-version test dependencies: they compile repository-authored templates, and no public Vue 2 patch is available. Preserve Vue 2 coverage and revisit the decision if a compatible public fix becomes available.
+
 The documentation workflow builds VitePress and publishes to gh-pages. The production site is https://v-viewer.mirari.cc/ and uses the root base path. Cloudflare Pages serves the generated files from gh-pages without an additional build. Keep the CNAME file and hosting domain configuration aligned.
