@@ -1,6 +1,6 @@
 import e from "vue";
 import t from "viewerjs";
-//#region packages/core/src/toolbar.ts
+// packages/core/src/toolbar.ts
 var n = 0;
 function r() {
 	let e, t = "", r = [], i = [];
@@ -68,8 +68,7 @@ function i(e) {
 		index: t?.index ?? 0
 	};
 }
-//#endregion
-//#region packages/core/src/component.ts
+// packages/core/src/component.ts
 var a = [
 	"ready",
 	"show",
@@ -330,8 +329,7 @@ function u(e) {
 		showTooltip: () => e()?.tooltip()
 	};
 }
-//#endregion
-//#region packages/core/src/index.ts
+// packages/core/src/index.ts
 function d(e) {
 	let t = (e.tagName === "IMG" ? [e] : Array.from(e.querySelectorAll("img"))).filter((e) => !e.closest(".viewer-container"));
 	return {
@@ -390,7 +388,7 @@ function m(e, n = {}) {
 		}, Math.max(0, _() - (Date.now() - l)));
 	}
 	function b() {
-		a?.disconnect(), !(u || r.observe === !1 || typeof MutationObserver > "u") && (a ??= new MutationObserver((e) => {
+		a?.disconnect(), u || r.observe === !1 || typeof MutationObserver > "u" || (a ??= new MutationObserver((e) => {
 			e.some(p) && v();
 		}), a.observe(e, {
 			attributes: !0,
@@ -514,8 +512,7 @@ function v() {
 		}
 	};
 }
-//#endregion
-//#region packages/vue2/src/index.ts
+// packages/vue2/src/index.ts
 var y = h, b = /* @__PURE__ */ new WeakMap(), x = /* @__PURE__ */ new WeakMap();
 function S(e) {
 	e.$viewer = void 0;
@@ -679,5 +676,4 @@ var w = Object.fromEntries(l.map((e) => [e, function(...t) {
 	},
 	setDefaults: (e) => t.setDefaults(e)
 };
-//#endregion
 export { T as Viewer, t as ViewerJs, A as default, k as vViewer, y as viewerApi };

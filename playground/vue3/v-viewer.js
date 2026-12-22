@@ -1,7 +1,7 @@
 import * as e from "vue";
 import { Teleport as t, defineComponent as n, h as r, onBeforeUnmount as i, onMounted as a, onUpdated as o, ref as s, shallowRef as c, unref as l, watch as u } from "vue";
 import d from "viewerjs";
-//#region packages/core/src/component.ts
+// packages/core/src/component.ts
 var f = [
 	"ready",
 	"show",
@@ -262,8 +262,7 @@ function _(e) {
 		showTooltip: () => e()?.tooltip()
 	};
 }
-//#endregion
-//#region packages/core/src/index.ts
+// packages/core/src/index.ts
 function v(e) {
 	let t = (e.tagName === "IMG" ? [e] : Array.from(e.querySelectorAll("img"))).filter((e) => !e.closest(".viewer-container"));
 	return {
@@ -322,7 +321,7 @@ function x(e, t = {}) {
 		}, Math.max(0, m() - (Date.now() - s)));
 	}
 	function y() {
-		i?.disconnect(), !(c || n.observe === !1 || typeof MutationObserver > "u") && (i ??= new MutationObserver((e) => {
+		i?.disconnect(), c || n.observe === !1 || typeof MutationObserver > "u" || (i ??= new MutationObserver((e) => {
 			e.some(b) && g();
 		}), i.observe(e, {
 			attributes: !0,
@@ -446,8 +445,7 @@ function T() {
 		}
 	};
 }
-//#endregion
-//#region packages/core/src/toolbar.ts
+// packages/core/src/toolbar.ts
 var E = 0;
 function D() {
 	let e, t = "", n = [], r = [];
@@ -515,8 +513,7 @@ function O(e) {
 		index: t?.index ?? 0
 	};
 }
-//#endregion
-//#region packages/vue3/src/index.ts
+// packages/vue3/src/index.ts
 var k = n({
 	props: { content: {
 		type: Function,
@@ -659,5 +656,4 @@ function P(t = {}) {
 		destroy: o
 	};
 }
-//#endregion
 export { A as Viewer, d as ViewerJs, P as useViewer, M as vViewer };

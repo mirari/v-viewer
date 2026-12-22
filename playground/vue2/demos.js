@@ -1,4 +1,4 @@
-//#region \0rolldown/runtime.js
+// \0rolldown/runtime.js
 var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescriptor, r = Object.getOwnPropertyNames, i = Object.getPrototypeOf, a = Object.prototype.hasOwnProperty, o = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e = null), t.exports), s = (e, i, o, s) => {
 	if (i && typeof i == "object" || typeof i == "function") for (var c = r(i), l = 0, u = c.length, d; l < u; l++) d = c[l], !a.call(e, d) && d !== o && t(e, d, {
 		get: ((e) => i[e]).bind(null, d),
@@ -381,7 +381,7 @@ function J(e, t, n, r, i, a, o) {
 	var s = new H(), c = Object.getOwnPropertyDescriptor(e, t);
 	if (!(c && c.configurable === !1)) {
 		var l = c && c.get, d = c && c.set;
-		(!l || d) && (n === Je || arguments.length === 2) && (n = e[t]);
+		l && !d || n !== Je && arguments.length !== 2 || (n = e[t]);
 		var f = i ? n && n.__ob__ : Ze(n, !1, a);
 		return Object.defineProperty(e, t, {
 			enumerable: !0,
@@ -512,7 +512,7 @@ function dt(e) {
 	return f(e) && f(e.text) && m(e.isComment);
 }
 function ft(e, t) {
-	for (var n = [], r = 0, i, a, o; r < e.length; r++) i = e[r], !(d(i) || typeof i == "boolean") && (a = n.length - 1, o = n[a], u(i) ? i.length > 0 && (i = ft(i, `${t || ""}_${r}`), dt(i[0]) && dt(o) && (n[a] = z(o.text + i[0].text), i.shift()), n.push.apply(n, i)) : h(i) ? dt(o) ? n[a] = z(o.text + i) : i !== "" && n.push(z(i)) : dt(i) && dt(o) ? n[a] = z(o.text + i.text) : (p(e._isVList) && f(i.tag) && d(i.key) && f(t) && (i.key = `__vlist${t}_${r}__`), n.push(i)));
+	for (var n = [], r = 0, i, a, o; r < e.length; r++) i = e[r], d(i) || typeof i == "boolean" || (a = n.length - 1, o = n[a], u(i) ? i.length > 0 && (i = ft(i, `${t || ""}_${r}`), dt(i[0]) && dt(o) && (n[a] = z(o.text + i[0].text), i.shift()), n.push.apply(n, i)) : h(i) ? dt(o) ? n[a] = z(o.text + i) : i !== "" && n.push(z(i)) : dt(i) && dt(o) ? n[a] = z(o.text + i.text) : (p(e._isVList) && f(i.tag) && d(i.key) && f(t) && (i.key = `__vlist${t}_${r}__`), n.push(i)));
 	return n;
 }
 var pt = 1, mt = 2;
@@ -2243,7 +2243,7 @@ function ka(e) {
 		}
 		if (l === 47) {
 			for (var m = d - 1, h = void 0; m >= 0 && (h = e.charAt(m), h === " "); m--);
-			(!h || !Oa.test(h)) && (i = !0);
+			h && Oa.test(h) || (i = !0);
 		}
 	}
 	f === void 0 ? f = e.slice(0, d).trim() : c !== 0 && g();
@@ -3197,7 +3197,7 @@ function Rc(e, t) {
 						expression: l.expression,
 						tokens: l.tokens,
 						text: e
-					} : (e !== " " || !a.length || a[a.length - 1].text !== " ") && (u = {
+					} : e === " " && a.length && a[a.length - 1].text === " " || (u = {
 						type: 3,
 						text: e
 					}), u && a.push(u);
@@ -3856,8 +3856,7 @@ function xu(e) {
 	return t.appendChild(e.cloneNode(!0)), t.innerHTML;
 }
 Q.compile = mu;
-//#endregion
-//#region packages/core/src/toolbar.ts
+// packages/core/src/toolbar.ts
 var Su = 0;
 function Cu() {
 	let e, t = "", n = [], r = [];
@@ -3925,8 +3924,7 @@ function wu(e) {
 		index: t?.index ?? 0
 	};
 }
-//#endregion
-//#region packages/core/src/component.ts
+// packages/core/src/component.ts
 var Tu = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 	(function(n, r) {
 		typeof e == "object" && t !== void 0 ? t.exports = r() : typeof define == "function" && define.amd ? define(r) : (n = typeof globalThis < "u" ? globalThis : n || self, n.Viewer = r());
@@ -5534,8 +5532,7 @@ function ju(e) {
 		showTooltip: () => e()?.tooltip()
 	};
 }
-//#endregion
-//#region packages/core/src/index.ts
+// packages/core/src/index.ts
 function Mu(e) {
 	let t = (e.tagName === "IMG" ? [e] : Array.from(e.querySelectorAll("img"))).filter((e) => !e.closest(".viewer-container"));
 	return {
@@ -5594,7 +5591,7 @@ function Fu(e, t = {}) {
 		}, Math.max(0, p() - (Date.now() - s)));
 	}
 	function g() {
-		i?.disconnect(), !(c || n.observe === !1 || typeof MutationObserver > "u") && (i ??= new MutationObserver((e) => {
+		i?.disconnect(), c || n.observe === !1 || typeof MutationObserver > "u" || (i ??= new MutationObserver((e) => {
 			e.some(Pu) && m();
 		}), i.observe(e, {
 			attributes: !0,
@@ -5718,8 +5715,7 @@ function zu() {
 		}
 	};
 }
-//#endregion
-//#region packages/vue2/src/index.ts
+// packages/vue2/src/index.ts
 var Bu = Iu, Vu = /* @__PURE__ */ new WeakMap(), Hu = /* @__PURE__ */ new WeakMap();
 function Uu(e) {
 	e.$viewer = void 0;
@@ -5883,8 +5879,7 @@ var Gu = Object.fromEntries(Au.map((e) => [e, function(...t) {
 	},
 	setDefaults: (e) => Tu.default.setDefaults(e)
 };
-//#endregion
-//#region \0virtual:viewer-example/component-zh
+// \0virtual:viewer-example/component-zh
 Q.use(Zu);
 var Qu = [
 	"/images/photo-01.jpg",
@@ -5923,8 +5918,7 @@ var Qu = [
 		}
 	}
 };
-//#endregion
-//#region \0virtual:viewer-example/component-en
+// \0virtual:viewer-example/component-en
 $u.template = "\n  <main class=\"viewer-example\">\n    <div class=\"controls\">\n      <button :disabled=\"images.length === sourceImages.length\" @click=\"add\">添加图片</button>\n      <button :disabled=\"images.length === 0\" @click=\"remove\">删除图片</button>\n      <button class=\"open\" :disabled=\"images.length === 0\" @click=\"show()\">显示viewer</button>\n      <div class=\"toolbar\" role=\"group\" aria-label=\"切换工具栏\">\n        <span>切换工具栏</span>\n        <button :aria-pressed=\"toolbar ? 'true' : 'false'\" @click=\"toolbar = true\">开启</button>\n        <button :aria-pressed=\"toolbar ? 'false' : 'true'\" @click=\"toolbar = false\">关闭</button>\n      </div>\n    </div>\n    <viewer ref=\"gallery\" :toolbar=\"toolbar\" url=\"data-source\" @viewed=\"onViewed\" class=\"gallery\"><img v-for=\"(image, index) in images\" :key=\"image.src\" :src=\"image.src\" :data-source=\"image['data-source']\" :alt=\"`Landscape ${index + 1}`\" /></viewer>\n  </main>\n", Q.use(Zu);
 var ed = [
 	"/images/photo-01.jpg",
@@ -5963,8 +5957,7 @@ var ed = [
 		}
 	}
 };
-//#endregion
-//#region \0virtual:viewer-example/directive-zh
+// \0virtual:viewer-example/directive-zh
 td.template = "\n  <main class=\"viewer-example\">\n    <div class=\"controls\">\n      <button :disabled=\"images.length === sourceImages.length\" @click=\"add\">Add image</button>\n      <button :disabled=\"images.length === 0\" @click=\"remove\">Remove image</button>\n      <button class=\"open\" :disabled=\"images.length === 0\" @click=\"show()\">Show viewer</button>\n      <div class=\"toolbar\" role=\"group\" aria-label=\"Toggle toolbar\">\n        <span>Toggle toolbar</span>\n        <button :aria-pressed=\"toolbar ? 'true' : 'false'\" @click=\"toolbar = true\">On</button>\n        <button :aria-pressed=\"toolbar ? 'false' : 'true'\" @click=\"toolbar = false\">Off</button>\n      </div>\n    </div>\n    <viewer ref=\"gallery\" :toolbar=\"toolbar\" url=\"data-source\" @viewed=\"onViewed\" class=\"gallery\"><img v-for=\"(image, index) in images\" :key=\"image.src\" :src=\"image.src\" :data-source=\"image['data-source']\" :alt=\"`Landscape ${index + 1}`\" /></viewer>\n  </main>\n", Q.use(Zu);
 var nd = [
 	"/images/photo-01.jpg",
@@ -6006,8 +5999,7 @@ var nd = [
 		}
 	}
 };
-//#endregion
-//#region \0virtual:viewer-example/directive-en
+// \0virtual:viewer-example/directive-en
 rd.template = "\n  <main class=\"viewer-example\">\n    <div class=\"controls\">\n      <button :disabled=\"images.length === sourceImages.length\" @click=\"add\">添加图片</button>\n      <button :disabled=\"images.length === 0\" @click=\"remove\">删除图片</button>\n      <button class=\"open\" :disabled=\"images.length === 0\" @click=\"show()\">显示viewer</button>\n      <div class=\"toolbar\" role=\"group\" aria-label=\"切换工具栏\">\n        <span>切换工具栏</span>\n        <button :aria-pressed=\"options.toolbar ? 'true' : 'false'\" @click=\"options.toolbar = true\">开启</button>\n        <button :aria-pressed=\"options.toolbar ? 'false' : 'true'\" @click=\"options.toolbar = false\">关闭</button>\n      </div>\n    </div>\n    <div ref=\"gallery\" v-viewer=\"options\" @viewed=\"onViewed\" class=\"gallery\"><img v-for=\"(image, index) in images\" :key=\"image.src\" :src=\"image.src\" :data-source=\"image['data-source']\" :alt=\"`Landscape ${index + 1}`\" /></div>\n  </main>\n", Q.use(Zu);
 var id = [
 	"/images/photo-01.jpg",
@@ -6049,8 +6041,7 @@ var id = [
 		}
 	}
 };
-//#endregion
-//#region \0virtual:viewer-example/api-zh
+// \0virtual:viewer-example/api-zh
 ad.template = "\n  <main class=\"viewer-example\">\n    <div class=\"controls\">\n      <button :disabled=\"images.length === sourceImages.length\" @click=\"add\">Add image</button>\n      <button :disabled=\"images.length === 0\" @click=\"remove\">Remove image</button>\n      <button class=\"open\" :disabled=\"images.length === 0\" @click=\"show()\">Show viewer</button>\n      <div class=\"toolbar\" role=\"group\" aria-label=\"Toggle toolbar\">\n        <span>Toggle toolbar</span>\n        <button :aria-pressed=\"options.toolbar ? 'true' : 'false'\" @click=\"options.toolbar = true\">On</button>\n        <button :aria-pressed=\"options.toolbar ? 'false' : 'true'\" @click=\"options.toolbar = false\">Off</button>\n      </div>\n    </div>\n    <div ref=\"gallery\" v-viewer=\"options\" @viewed=\"onViewed\" class=\"gallery\"><img v-for=\"(image, index) in images\" :key=\"image.src\" :src=\"image.src\" :data-source=\"image['data-source']\" :alt=\"`Landscape ${index + 1}`\" /></div>\n  </main>\n", Q.use(Zu);
 var od = [
 	"/images/photo-01.jpg",
@@ -6096,8 +6087,7 @@ var od = [
 		}
 	}
 };
-//#endregion
-//#region \0virtual:viewer-example/api-en
+// \0virtual:viewer-example/api-en
 sd.template = "\n  <main class=\"viewer-example\">\n    <div class=\"controls\">\n      <button :disabled=\"images.length === sourceImages.length\" @click=\"add\">添加图片</button>\n      <button :disabled=\"images.length === 0\" @click=\"remove\">删除图片</button>\n      <button class=\"open\" :disabled=\"images.length === 0\" @click=\"show()\">显示viewer</button>\n      <div class=\"toolbar\" role=\"group\" aria-label=\"切换工具栏\">\n        <span>切换工具栏</span>\n        <button :aria-pressed=\"options.toolbar ? 'true' : 'false'\" @click=\"options.toolbar = true\">开启</button>\n        <button :aria-pressed=\"options.toolbar ? 'false' : 'true'\" @click=\"options.toolbar = false\">关闭</button>\n      </div>\n    </div>\n    <p>图片数量：{{ images.length }}</p>\n  </main>\n", Q.use(Zu);
 var cd = [
 	"/images/photo-01.jpg",
@@ -6144,8 +6134,7 @@ var cd = [
 	}
 };
 ld.template = "\n  <main class=\"viewer-example\">\n    <div class=\"controls\">\n      <button :disabled=\"images.length === sourceImages.length\" @click=\"add\">Add image</button>\n      <button :disabled=\"images.length === 0\" @click=\"remove\">Remove image</button>\n      <button class=\"open\" :disabled=\"images.length === 0\" @click=\"show()\">Show viewer</button>\n      <div class=\"toolbar\" role=\"group\" aria-label=\"Toggle toolbar\">\n        <span>Toggle toolbar</span>\n        <button :aria-pressed=\"options.toolbar ? 'true' : 'false'\" @click=\"options.toolbar = true\">On</button>\n        <button :aria-pressed=\"options.toolbar ? 'false' : 'true'\" @click=\"options.toolbar = false\">Off</button>\n      </div>\n    </div>\n    <p>Images: {{ images.length }}</p>\n  </main>\n";
-//#endregion
-//#region \0virtual:viewer-example/toolbar-zh
+// \0virtual:viewer-example/toolbar-zh
 var ud = {
 	components: { Viewer: Ku },
 	data: () => ({
@@ -6161,8 +6150,7 @@ var ud = {
 	})
 };
 ud.template = "\n  <main class=\"viewer-example toolbar-example\">\n    <div class=\"controls\">\n      <label><input v-model=\"inline\" type=\"checkbox\" /> 内嵌模式</label>\n      <label><input v-model=\"custom\" type=\"checkbox\" /> 替换整个工具栏</label>\n    </div>\n    <div class=\"toolbar-stage\" :class=\"{ 'is-inline': inline }\">\n    <Viewer :inline=\"inline\" :focus=\"!inline\" :min-height=\"320\">\n      <div v-show=\"!inline\" class=\"gallery\">\n        <img v-for=\"(src, index) in images\" :key=\"src\" :src=\"src\" :alt=\"'Landscape ' + (index + 1)\" />\n      </div>\n      <template v-if=\"custom\" slot=\"toolbar\" slot-scope=\"{ zoom, rotate, reset }\">\n        <button type=\"button\" class=\"viewer-slot-button viewer-custom-button\" title=\"放大\" aria-label=\"放大\" @click=\"zoom(0.1)\">\n          <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" /><path d=\"m15 15 5.5 5.5M7 10h6m-3-3v6\" /></svg>\n        </button>\n        <button type=\"button\" class=\"viewer-slot-button viewer-custom-button\" title=\"旋转\" aria-label=\"旋转\" @click=\"rotate(90)\">\n          <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"11\" width=\"9\" height=\"9\" rx=\"1.5\" /><path d=\"M5 7a9 9 0 0 1 15 7m0-5v5h-5\" /></svg>\n        </button>\n        <button type=\"button\" class=\"viewer-slot-button viewer-custom-button\" title=\"重置\" aria-label=\"重置\" @click=\"reset()\">\n          <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 12a4 4 0 1 0 1-2.6M8 7v3h3\" /></svg>\n        </button>\n      </template>\n      <template slot=\"toolbar-append\" slot-scope=\"{ image, index }\">\n        <a v-if=\"image\" class=\"viewer-slot-button\" :class=\"{ 'viewer-custom-button': custom }\" :href=\"image.src\" :download=\"image.alt\" :title=\"'下载图片 ' + (index + 1)\" :aria-label=\"'下载图片 ' + (index + 1)\">\n          <svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5\" /></svg>\n        </a>\n      </template>\n    </Viewer>\n    </div>\n  </main>\n";
-//#endregion
-//#region \0virtual:viewer-example/toolbar-en
+// \0virtual:viewer-example/toolbar-en
 var dd = {
 	components: { Viewer: Ku },
 	data: () => ({
@@ -6178,8 +6166,7 @@ var dd = {
 	})
 };
 dd.template = "\n  <main class=\"viewer-example toolbar-example\">\n    <div class=\"controls\">\n      <label><input v-model=\"inline\" type=\"checkbox\" /> Inline mode</label>\n      <label><input v-model=\"custom\" type=\"checkbox\" /> Replace the toolbar</label>\n    </div>\n    <div class=\"toolbar-stage\" :class=\"{ 'is-inline': inline }\">\n    <Viewer :inline=\"inline\" :focus=\"!inline\" :min-height=\"320\">\n      <div v-show=\"!inline\" class=\"gallery\">\n        <img v-for=\"(src, index) in images\" :key=\"src\" :src=\"src\" :alt=\"'Landscape ' + (index + 1)\" />\n      </div>\n      <template v-if=\"custom\" slot=\"toolbar\" slot-scope=\"{ zoom, rotate, reset }\">\n        <button type=\"button\" class=\"viewer-slot-button viewer-custom-button\" title=\"Zoom in\" aria-label=\"Zoom in\" @click=\"zoom(0.1)\">\n          <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" /><path d=\"m15 15 5.5 5.5M7 10h6m-3-3v6\" /></svg>\n        </button>\n        <button type=\"button\" class=\"viewer-slot-button viewer-custom-button\" title=\"Rotate\" aria-label=\"Rotate\" @click=\"rotate(90)\">\n          <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"11\" width=\"9\" height=\"9\" rx=\"1.5\" /><path d=\"M5 7a9 9 0 0 1 15 7m0-5v5h-5\" /></svg>\n        </button>\n        <button type=\"button\" class=\"viewer-slot-button viewer-custom-button\" title=\"Reset\" aria-label=\"Reset\" @click=\"reset()\">\n          <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 12a4 4 0 1 0 1-2.6M8 7v3h3\" /></svg>\n        </button>\n      </template>\n      <template slot=\"toolbar-append\" slot-scope=\"{ image, index }\">\n        <a v-if=\"image\" class=\"viewer-slot-button\" :class=\"{ 'viewer-custom-button': custom }\" :href=\"image.src\" :download=\"image.alt\" :title=\"'Download image ' + (index + 1)\" :aria-label=\"'Download image ' + (index + 1)\">\n          <svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5\" /></svg>\n        </a>\n      </template>\n    </Viewer>\n    </div>\n  </main>\n";
-//#endregion
-//#region \0virtual:viewer-examples
+// \0virtual:viewer-examples
 var fd = {
 	"component-zh": $u,
 	"component-en": td,
@@ -6190,8 +6177,7 @@ var fd = {
 	"toolbar-zh": ud,
 	"toolbar-en": dd
 };
-//#endregion
-//#region docs/.vitepress/theme/demos/mount-vue2.mjs
+// docs/.vitepress/theme/demos/mount-vue2.mjs
 function pd(e, t, n) {
 	let r = document.createElement("div");
 	e.appendChild(r);
@@ -6200,5 +6186,4 @@ function pd(e, t, n) {
 		i.$destroy(), i.$el.remove();
 	};
 }
-//#endregion
 export { pd as mount };

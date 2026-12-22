@@ -1,4 +1,4 @@
-//#region \0rolldown/runtime.js
+// \0rolldown/runtime.js
 var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescriptor, r = Object.getOwnPropertyNames, i = Object.getPrototypeOf, a = Object.prototype.hasOwnProperty, o = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e = null), t.exports), s = (e, i, o, s) => {
 	if (i && typeof i == "object" || typeof i == "function") for (var c = r(i), l = 0, u = c.length, d; l < u; l++) d = c[l], !a.call(e, d) && d !== o && t(e, d, {
 		get: ((e) => i[e]).bind(null, d),
@@ -381,7 +381,7 @@ function Ze(e, t, n, r, i, a, o) {
 	var s = new U(), c = Object.getOwnPropertyDescriptor(e, t);
 	if (!(c && c.configurable === !1)) {
 		var l = c && c.get, d = c && c.set;
-		(!l || d) && (n === qe || arguments.length === 2) && (n = e[t]);
+		l && !d || n !== qe && arguments.length !== 2 || (n = e[t]);
 		var f = i ? n && n.__ob__ : Xe(n, !1, a);
 		return Object.defineProperty(e, t, {
 			enumerable: !0,
@@ -512,7 +512,7 @@ function dt(e) {
 	return f(e) && f(e.text) && m(e.isComment);
 }
 function ft(e, t) {
-	for (var n = [], r = 0, i, a, o; r < e.length; r++) i = e[r], !(d(i) || typeof i == "boolean") && (a = n.length - 1, o = n[a], u(i) ? i.length > 0 && (i = ft(i, `${t || ""}_${r}`), dt(i[0]) && dt(o) && (n[a] = B(o.text + i[0].text), i.shift()), n.push.apply(n, i)) : h(i) ? dt(o) ? n[a] = B(o.text + i) : i !== "" && n.push(B(i)) : dt(i) && dt(o) ? n[a] = B(o.text + i.text) : (p(e._isVList) && f(i.tag) && d(i.key) && f(t) && (i.key = `__vlist${t}_${r}__`), n.push(i)));
+	for (var n = [], r = 0, i, a, o; r < e.length; r++) i = e[r], d(i) || typeof i == "boolean" || (a = n.length - 1, o = n[a], u(i) ? i.length > 0 && (i = ft(i, `${t || ""}_${r}`), dt(i[0]) && dt(o) && (n[a] = B(o.text + i[0].text), i.shift()), n.push.apply(n, i)) : h(i) ? dt(o) ? n[a] = B(o.text + i) : i !== "" && n.push(B(i)) : dt(i) && dt(o) ? n[a] = B(o.text + i.text) : (p(e._isVList) && f(i.tag) && d(i.key) && f(t) && (i.key = `__vlist${t}_${r}__`), n.push(i)));
 	return n;
 }
 var pt = 1, mt = 2;
@@ -2243,7 +2243,7 @@ function ka(e) {
 		}
 		if (l === 47) {
 			for (var m = d - 1, h = void 0; m >= 0 && (h = e.charAt(m), h === " "); m--);
-			(!h || !Oa.test(h)) && (i = !0);
+			h && Oa.test(h) || (i = !0);
 		}
 	}
 	f === void 0 ? f = e.slice(0, d).trim() : c !== 0 && g();
@@ -3197,7 +3197,7 @@ function Rc(e, t) {
 						expression: l.expression,
 						tokens: l.tokens,
 						text: e
-					} : (e !== " " || !a.length || a[a.length - 1].text !== " ") && (u = {
+					} : e === " " && a.length && a[a.length - 1].text === " " || (u = {
 						type: 3,
 						text: e
 					}), u && a.push(u);
@@ -3856,8 +3856,7 @@ function xu(e) {
 	return t.appendChild(e.cloneNode(!0)), t.innerHTML;
 }
 Q.compile = mu;
-//#endregion
-//#region packages/core/src/toolbar.ts
+// packages/core/src/toolbar.ts
 var Su = 0;
 function Cu() {
 	let e, t = "", n = [], r = [];
@@ -3925,8 +3924,7 @@ function wu(e) {
 		index: t?.index ?? 0
 	};
 }
-//#endregion
-//#region packages/core/src/component.ts
+// packages/core/src/component.ts
 var Tu = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 	(function(n, r) {
 		typeof e == "object" && t !== void 0 ? t.exports = r() : typeof define == "function" && define.amd ? define(r) : (n = typeof globalThis < "u" ? globalThis : n || self, n.Viewer = r());
@@ -5534,8 +5532,7 @@ function ju(e) {
 		showTooltip: () => e()?.tooltip()
 	};
 }
-//#endregion
-//#region packages/core/src/index.ts
+// packages/core/src/index.ts
 function Mu(e) {
 	let t = (e.tagName === "IMG" ? [e] : Array.from(e.querySelectorAll("img"))).filter((e) => !e.closest(".viewer-container"));
 	return {
@@ -5594,7 +5591,7 @@ function Fu(e, t = {}) {
 		}, Math.max(0, p() - (Date.now() - s)));
 	}
 	function g() {
-		i?.disconnect(), !(c || n.observe === !1 || typeof MutationObserver > "u") && (i ??= new MutationObserver((e) => {
+		i?.disconnect(), c || n.observe === !1 || typeof MutationObserver > "u" || (i ??= new MutationObserver((e) => {
 			e.some(Pu) && m();
 		}), i.observe(e, {
 			attributes: !0,
@@ -5636,8 +5633,7 @@ function Fu(e, t = {}) {
 		dispose: v
 	};
 }
-//#endregion
-//#region packages/vue2/src/index.ts
+// packages/vue2/src/index.ts
 var Iu = /* @__PURE__ */ new WeakMap(), Lu = /* @__PURE__ */ new WeakMap();
 function Ru(e) {
 	e.$viewer = void 0;
@@ -5781,8 +5777,7 @@ var Bu = Object.fromEntries(Au.map((e) => [e, function(...t) {
 		return e("div", this.$scopedSlots.default?.({ options: this.options }) || this.$slots.default);
 	}
 });
-//#endregion
-//#region docs/.vitepress/theme/configurator/mount-vue2.mjs
+// docs/.vitepress/theme/configurator/mount-vue2.mjs
 function Hu(e, t, n) {
 	let r = document.createElement("div");
 	e.appendChild(r);
@@ -5798,5 +5793,4 @@ function Hu(e, t, n) {
 		}
 	};
 }
-//#endregion
 export { Hu as mount };
