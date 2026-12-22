@@ -38,7 +38,7 @@
     "core-js": "3.50.0",
     "jsdom": "30.1.2",
     "prettier": "3.9.9",
-    "semver": "7.7.4",
+    "semver": "7.8.6",
     "typescript": "7.0.2",
     "viewerjs": "^1.11.7",
     "viewerjs-min": "npm:viewerjs@1.11.7",
