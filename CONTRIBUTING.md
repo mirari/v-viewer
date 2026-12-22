@@ -49,7 +49,9 @@ Only stable Vue 3 releases are marked as the latest GitHub Release. Vue 2 releas
 
 Dependabot remains configured for security updates. Vue major-version upgrades require manual review, and the minimum-version test aliases must stay pinned to the documented compatibility baseline. Dependency updates must include the pnpm lockfile and pass the same checks as other changes.
 
-VitePress uses a scoped `vitepress>vite` override for Vite 6.4.5, including the [file-deny query bypass fix](https://github.com/advisories/GHSA-8g5g-mxqh-grgj). Keep this override until VitePress supports a patched version directly; verify documentation development, builds and browser tests when changing it. The library build continues to use Vite 8.
+After CI, the Dependabot workflow checks a single signed bot commit against GitHub's public npm advisories. Only same-minor security patches limited to the root manifest and lockfile, with successful checks on the exact PR head, are eligible for squash merge. Vue, minimum versions, grouped updates and unrecognized changes require manual review. The workflow uses the default branch's code and the built-in token, never PR code or a personal token.
+
+VitePress uses a scoped `vitepress>vite` override for Vite 6.4.6, including the [development server security fix](https://github.com/advisories/GHSA-p4f5-76q4-ffq7). Keep this override until VitePress supports a patched version directly; verify documentation development, builds and browser tests when changing it. The library build continues to use Vite 8.
 
 The [Vue 2 template-parser advisory](https://github.com/advisories/GHSA-5j4c-8p2g-v4jx) is accepted for the development and minimum-version test dependencies: they compile repository-authored templates, and no public Vue 2 patch is available. Preserve Vue 2 coverage and revisit the decision if a compatible public fix becomes available.
 
