@@ -1,0 +1,50 @@
+name: Merge Dependabot security patches
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  verify:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    outputs:
+      number: ${{ steps.policy.outputs.number }}
+    steps:
+      # workflow_run uses the default branch. Never check out or execute the PR.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - id: policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/dependabot.mjs
+
+  merge:
+    needs: verify
+    if: needs.verify.outputs.number != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Squash only the verified CI commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.verify.outputs.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" \
+            -f sha="$HEAD_SHA" -f merge_method=squash
