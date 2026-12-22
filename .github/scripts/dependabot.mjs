@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, readFileSync } from 'node:fs'
+import { setTimeout as delay } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 
 const bot = 'dependabot[bot]'
@@ -35,33 +36,14 @@ function securityCandidate(commit, files) {
   return { name, oldVersion, newVersion }
 }
 
-export function eligiblePullRequest(run, repo, get) {
-  if (run.actor.login !== bot || run.pull_requests.length !== 1) return
-  const { number, base } = run.pull_requests[0]
-  const root = `repos/${repo}`
-  const pr = get(`${root}/pulls/${number}`)
-  if (
-    pr.user.login !== bot ||
-    pr.head.repo?.full_name !== repo ||
-    pr.head.sha !== run.head_sha ||
-    pr.base.ref !== 'master' ||
-    base.ref !== 'master' ||
-    pr.base.sha !== base.sha ||
-    pr.state !== 'open' ||
-    pr.draft ||
-    pr.mergeable_state !== 'clean' ||
-    pr.commits !== 1
-  )
-    return
-
-  const head = `${root}/commits/${run.head_sha}`
+function verifiedSecurityPatch(head, changedFiles, get) {
   const { author, committer, commit, files } = get(head)
   if (
     author?.login !== bot ||
     committer?.login !== 'web-flow' ||
     !commit.verification.verified ||
     !files.length ||
-    files.length !== pr.changed_files
+    files.length !== changedFiles
   )
     return
   const update = securityCandidate(commit, files)
@@ -72,20 +54,58 @@ export function eligiblePullRequest(run, repo, get) {
     get(
       `advisories?ecosystem=npm&affects=${encodeURIComponent(`${update.name}@${version}`)}`,
     ).length
-  if (!affected(update.oldVersion) || affected(update.newVersion)) return
+  return affected(update.oldVersion) > 0 && affected(update.newVersion) === 0
+}
 
-  const checks = get(`${head}/check-runs`)
-  if (
-    checks.total_count !== checks.check_runs.length ||
-    checks.check_runs.some((check) => check.conclusion !== 'success') ||
-    !required.every((name) =>
-      checks.check_runs.some(
-        (check) => check.name === name && check.app?.slug === 'github-actions',
-      ),
+// CodeQL and external checks can finish after the CI workflow_run event.
+export async function eligiblePullRequest(run, repo, get, wait = delay) {
+  if (run.actor.login !== bot || run.pull_requests.length !== 1) return
+  const { number, base } = run.pull_requests[0]
+  const root = `repos/${repo}`
+  const head = `${root}/commits/${run.head_sha}`
+  for (let attempt = 0; attempt <= 20; attempt++) {
+    if (attempt) await wait(30_000)
+    const pr = get(`${root}/pulls/${number}`)
+    if (
+      pr.user.login !== bot ||
+      pr.head.repo?.full_name !== repo ||
+      pr.head.sha !== run.head_sha ||
+      pr.base.ref !== 'master' ||
+      base.ref !== 'master' ||
+      pr.base.sha !== base.sha ||
+      pr.state !== 'open' ||
+      pr.draft ||
+      !['clean', 'unknown', 'unstable'].includes(pr.mergeable_state) ||
+      pr.commits !== 1
     )
-  )
+      return
+
+    const { total_count, check_runs } = get(`${head}/check-runs`)
+    if (
+      total_count !== check_runs.length ||
+      check_runs.some(
+        (check) => check.conclusion !== null && check.conclusion !== 'success',
+      )
+    )
+      return
+    // Let late checks register even if the first read is green. GitHub does
+    // not attach the same CodeQL jobs to every PR as it does to setup scans.
+    if (
+      attempt === 0 ||
+      pr.mergeable_state !== 'clean' ||
+      check_runs.some((check) => check.conclusion === null) ||
+      !required.every((name) =>
+        check_runs.some(
+          (check) =>
+            check.name === name && check.app?.slug === 'github-actions',
+        ),
+      )
+    )
+      continue
+    if (verifiedSecurityPatch(head, pr.changed_files, get)) return number
     return
-  return number
+  }
+  console.log('Checks did not clear in time. Leaving for manual review.')
 }
 
 if (
@@ -94,8 +114,11 @@ if (
 ) {
   const { GITHUB_EVENT_PATH, GITHUB_REPOSITORY, GITHUB_OUTPUT } = process.env
   const { workflow_run } = JSON.parse(readFileSync(GITHUB_EVENT_PATH, 'utf8'))
-  const number = eligiblePullRequest(workflow_run, GITHUB_REPOSITORY, (path) =>
-    JSON.parse(execFileSync('gh', ['api', path], { encoding: 'utf8' })),
+  const number = await eligiblePullRequest(
+    workflow_run,
+    GITHUB_REPOSITORY,
+    (path) =>
+      JSON.parse(execFileSync('gh', ['api', path], { encoding: 'utf8' })),
   )
   if (number) appendFileSync(GITHUB_OUTPUT, `number=${number}\n`)
   else console.log('Not an eligible security patch. Leaving for manual review.')

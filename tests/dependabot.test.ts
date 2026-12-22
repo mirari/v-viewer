@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { eligiblePullRequest } from '../.github/scripts/dependabot.mjs'
 
 function scenario() {
@@ -38,56 +38,67 @@ function scenario() {
       { status: 'modified', filename: 'pnpm-lock.yaml' },
     ],
   }
-  const checks = ['check (22)', 'check (24)'].map((name) => ({
+  const checks = [
+    'check (22)',
+    'check (24)',
+    'Analyze (javascript-typescript)',
+    'Analyze (actions)',
+  ].map((name) => ({
     name,
-    conclusion: 'success',
+    conclusion: 'success' as string | null,
     app: { slug: 'github-actions' },
   }))
   const before = [{ ghsa_id: 'advisory' }]
   const after: typeof before = []
+  const wait = vi.fn(async (_ms: number) => {})
   const verify = () =>
-    eligiblePullRequest(run, 'owner/repo', (path: string) => {
-      if (path.endsWith('/pulls/1')) return pr
-      if (path.endsWith('/commits/head')) return head
-      if (path.endsWith('/check-runs'))
-        return { total_count: checks.length, check_runs: checks }
-      if (path.endsWith('%408.3.4')) return before
-      if (path.endsWith('%408.3.7')) return after
-      throw new Error(`Unexpected request: ${path}`)
-    })
-  return { run, pr, head, checks, before, after, verify }
+    eligiblePullRequest(
+      run,
+      'owner/repo',
+      (path: string) => {
+        if (path.endsWith('/pulls/1')) return pr
+        if (path.endsWith('/commits/head')) return head
+        if (path.endsWith('/check-runs'))
+          return { total_count: checks.length, check_runs: checks }
+        if (path.endsWith('%408.3.4')) return before
+        if (path.endsWith('%408.3.7')) return after
+        throw new Error(`Unexpected request: ${path}`)
+      },
+      wait,
+    )
+  return { run, pr, head, checks, before, after, verify, wait }
 }
 
-it('accepts a signed security patch only when the new version is clean', () => {
+it('accepts a signed security patch only when the new version is clean', async () => {
   const { verify, before, after } = scenario()
-  expect(verify()).toBe(1)
+  expect(await verify()).toBe(1)
   after.push(before[0])
-  expect(verify()).toBeUndefined()
+  expect(await verify()).toBeUndefined()
   after.pop()
   before.pop()
-  expect(verify()).toBeUndefined()
+  expect(await verify()).toBeUndefined()
 })
 
-it('also accepts lockfile-only security patches', () => {
+it('also accepts lockfile-only security patches', async () => {
   const { verify, pr, head } = scenario()
   pr.changed_files = 1
   head.files = [{ status: 'modified', filename: 'pnpm-lock.yaml' }]
-  expect(verify()).toBe(1)
+  expect(await verify()).toBe(1)
 })
 
-it('leaves non-patch versions and compatibility aliases for review', () => {
+it('leaves non-patch versions and compatibility aliases for review', async () => {
   for (const target of ['8.4.0', '9.0.0', '8.3.3', '8.3.7-beta.1', '8.3.4']) {
     const { head, verify } = scenario()
     head.commit.message = head.commit.message.replace('8.3.7', target)
-    expect(verify()).toBeUndefined()
+    expect(await verify()).toBeUndefined()
   }
   const { head, verify } = scenario()
   head.commit.message = head.commit.message.replace('[vite]', '[vue]')
   head.files[0].patch = head.files[0].patch!.replaceAll('vite', 'vue')
-  expect(verify()).toBeUndefined()
+  expect(await verify()).toBeUndefined()
 })
 
-it('rejects stale or untrusted updates and failed or missing checks', () => {
+it('rejects stale or untrusted updates and failed or missing checks', async () => {
   const cases: ((s: ReturnType<typeof scenario>) => void)[] = [
     ({ pr }) => {
       pr.user = { login: 'other' }
@@ -117,12 +128,59 @@ it('rejects stale or untrusted updates and failed or missing checks', () => {
       checks[0].conclusion = 'failure'
     },
     ({ checks }) => {
-      checks.pop()
+      checks.shift()
     },
   ]
   for (const modify of cases) {
     const s = scenario()
     modify(s)
-    expect(s.verify()).toBeUndefined()
+    expect(await s.verify()).toBeUndefined()
   }
+})
+
+it('waits for CodeQL to appear and finish before accepting a patch', async () => {
+  const { verify, pr, checks, wait } = scenario()
+  const scan = checks.pop()!
+  // Initially green: a late CodeQL check has not been registered yet.
+  wait
+    .mockImplementationOnce(async () => {
+      pr.mergeable_state = 'unstable'
+      scan.conclusion = null
+      checks.push(scan)
+    })
+    .mockImplementationOnce(async () => {
+      pr.mergeable_state = 'clean'
+      scan.conclusion = 'success'
+    })
+  expect(await verify()).toBe(1)
+  expect(wait).toHaveBeenCalledTimes(2)
+})
+
+it('stops waiting if the head, base or check outcome changes', async () => {
+  for (const change of ['head', 'base', 'failure', 'cancelled', 'skipped']) {
+    const { verify, pr, checks, wait } = scenario()
+    const scan = checks.at(-1)!
+    scan.conclusion = null
+    wait.mockImplementationOnce(async () => {
+      if (change === 'head' || change === 'base') pr[change].sha = 'new'
+      else scan.conclusion = change
+    })
+    expect(await verify()).toBeUndefined()
+    expect(wait).toHaveBeenCalledTimes(1)
+  }
+})
+
+it('rechecks a green CI run without inventing checks GitHub never attached', async () => {
+  const { verify, checks, wait } = scenario()
+  checks.splice(-2)
+  expect(await verify()).toBe(1)
+  expect(wait).toHaveBeenCalledTimes(1)
+})
+
+it('leaves a pending CodeQL check for review after a bounded wait', async () => {
+  const { verify, checks, wait } = scenario()
+  checks.at(-1)!.conclusion = null
+  expect(await verify()).toBeUndefined()
+  expect(wait).toHaveBeenCalledTimes(20)
+  expect(wait).toHaveBeenCalledWith(30_000)
 })

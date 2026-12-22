@@ -90,15 +90,33 @@ it('CATV creates independent release commits and annotated tags without legacy h
       ).version,
     ).toBe('4.0.0')
     mkdirSync(join(directory, 'dist/vue3'), { recursive: true })
-    write('dist/vue3/package.json', { version: '5.0.1' })
-    execFileSync(
-      process.execPath,
-      ['scripts/release-notes.mjs', 'vue3-v5.0.1', 'notes.md'],
-      { cwd: directory },
+    const notesFor = (version: string) => {
+      write('dist/vue3/package.json', { version })
+      execFileSync(
+        process.execPath,
+        ['scripts/release-notes.mjs', `vue3-v${version}`, 'notes.md'],
+        { cwd: directory, stdio: 'pipe' },
+      )
+      return readFileSync(join(directory, 'notes.md'), 'utf8')
+    }
+    expect(notesFor('5.0.1')).toContain('gallery cleanup')
+
+    write(
+      'packages/vue3/CHANGELOG.md',
+      [
+        '## 5.0.10',
+        '### [5.0.1-rc.10](compare)',
+        '### [5.0.1-rc.1](compare)',
+        'Candidate notes',
+        '## 5.0.1 (2026-10-23)',
+        'Stable notes',
+      ].join('\r\n'),
     )
-    expect(readFileSync(join(directory, 'notes.md'), 'utf8')).toContain(
-      'gallery cleanup',
+    expect(notesFor('5.0.1-rc.1')).toBe(
+      '### [5.0.1-rc.1](compare)\r\nCandidate notes\n',
     )
+    expect(notesFor('5.0.1')).toBe('## 5.0.1 (2026-10-23)\r\nStable notes\n')
+    expect(() => notesFor('5.0.2')).toThrow('Release notes missing')
   } finally {
     if (!directory.startsWith(join(tmpdir(), 'v-viewer-release-')))
       throw new Error('Unsafe fixture path')
