@@ -13,10 +13,9 @@ if (
   throw new Error('Tag does not match its version line')
 const changelog = readFileSync(`packages/${line}/CHANGELOG.md`, 'utf8')
 const sections = changelog.split(/\n(?=#{2,3} \[?\d+\.\d+\.\d+)/)
-const section = sections.find((text) =>
-  new RegExp(
-    '^#{2,3} \\[?' + version.replaceAll('.', '\\.') + '(?:\\]|\\s|$)',
-  ).test(text),
+const headingVersion = /^#{2,3} \[?([^\]\s]+)/
+const section = sections.find(
+  (text) => headingVersion.exec(text)?.[1] === version,
 )
 if (!section) throw new Error('Release notes missing')
 writeFileSync(output, section.trim() + '\n')
