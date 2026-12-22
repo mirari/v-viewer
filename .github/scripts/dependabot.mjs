@@ -4,12 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 
 const bot = 'dependabot[bot]'
-const required = [
-  'check (22)',
-  'check (24)',
-  'Analyze (javascript-typescript)',
-  'Analyze (actions)',
-]
+const required = ['check (22)', 'check (24)']
 
 // Read the signed commit, not the editable PR title or release notes.
 function securityCandidate(commit, files) {
@@ -59,7 +54,7 @@ function verifiedSecurityPatch(head, changedFiles, get) {
     get(
       `advisories?ecosystem=npm&affects=${encodeURIComponent(`${update.name}@${version}`)}`,
     ).length
-  return affected(update.oldVersion) && !affected(update.newVersion)
+  return affected(update.oldVersion) > 0 && affected(update.newVersion) === 0
 }
 
 // CodeQL and external checks can finish after the CI workflow_run event.
@@ -93,7 +88,10 @@ export async function eligiblePullRequest(run, repo, get, wait = delay) {
       )
     )
       return
+    // Let late checks register even if the first read is green. GitHub does
+    // not attach the same CodeQL jobs to every PR as it does to setup scans.
     if (
+      attempt === 0 ||
       pr.mergeable_state !== 'clean' ||
       check_runs.some((check) => check.conclusion === null) ||
       !required.every((name) =>

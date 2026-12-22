@@ -128,7 +128,7 @@ it('rejects stale or untrusted updates and failed or missing checks', async () =
       checks[0].conclusion = 'failure'
     },
     ({ checks }) => {
-      checks.pop()
+      checks.shift()
     },
   ]
   for (const modify of cases) {
@@ -141,7 +141,7 @@ it('rejects stale or untrusted updates and failed or missing checks', async () =
 it('waits for CodeQL to appear and finish before accepting a patch', async () => {
   const { verify, pr, checks, wait } = scenario()
   const scan = checks.pop()!
-  pr.mergeable_state = 'unknown'
+  // Initially green: a late CodeQL check has not been registered yet.
   wait
     .mockImplementationOnce(async () => {
       pr.mergeable_state = 'unstable'
@@ -170,9 +170,16 @@ it('stops waiting if the head, base or check outcome changes', async () => {
   }
 })
 
-it('leaves a missing CodeQL check for review after a bounded wait', async () => {
+it('rechecks a green CI run without inventing checks GitHub never attached', async () => {
   const { verify, checks, wait } = scenario()
-  checks.pop()
+  checks.splice(-2)
+  expect(await verify()).toBe(1)
+  expect(wait).toHaveBeenCalledTimes(1)
+})
+
+it('leaves a pending CodeQL check for review after a bounded wait', async () => {
+  const { verify, checks, wait } = scenario()
+  checks.at(-1)!.conclusion = null
   expect(await verify()).toBeUndefined()
   expect(wait).toHaveBeenCalledTimes(20)
   expect(wait).toHaveBeenCalledWith(30_000)
