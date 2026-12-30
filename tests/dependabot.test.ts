@@ -62,6 +62,8 @@ function scenario() {
           return { total_count: checks.length, check_runs: checks }
         if (path.endsWith('%408.3.4')) return before
         if (path.endsWith('%408.3.7')) return after
+        if (path.endsWith('node-forge%401.4.4')) return before
+        if (path.endsWith('node-forge%401.5.0')) return after
         throw new Error(`Unexpected request: ${path}`)
       },
       wait,
@@ -86,7 +88,89 @@ it('also accepts lockfile-only security patches', async () => {
   expect(await verify()).toBe(1)
 })
 
-it('leaves non-patch versions and compatibility aliases for review', async () => {
+function indirectUpdate() {
+  const s = scenario()
+  s.pr.changed_files = 1
+  s.head.files = [{ status: 'modified', filename: 'pnpm-lock.yaml' }]
+  s.head.commit.message = `Bumps [node-forge](https://github.com/digitalbazaar/forge) from 1.4.4 to 1.5.0.
+
+---
+updated-dependencies:
+- dependency-name: node-forge
+  dependency-version: 1.5.0
+  dependency-type: indirect
+...`
+  const codeql = {
+    name: 'CodeQL',
+    app: { slug: 'github-advanced-security', id: 57789 },
+    conclusion: 'neutral',
+    output: {
+      title: '2 configurations not found',
+      summary: '`/language:actions` and `/language:javascript-typescript`',
+    },
+  }
+  s.checks.splice(-2, 2, codeql)
+  return { ...s, codeql }
+}
+
+it('accepts an indirect lock-only minor with missing default scans only if it fixes advisories', async () => {
+  const { verify, before, after, wait } = indirectUpdate()
+  expect(await verify()).toBe(1)
+  expect(wait).toHaveBeenCalledTimes(1)
+  after.push(before[0])
+  expect(await verify()).toBeUndefined()
+  after.pop()
+  before.pop()
+  expect(await verify()).toBeUndefined()
+})
+
+it('rejects unsafe or ambiguous minor bumps even with green checks', async () => {
+  for (const [from, to] of [
+    ['indirect', 'direct:development'],
+    ['dependency-name: node-forge', 'dependency-name: other'],
+    ['dependency-version: 1.5.0', 'dependency-version: 1.5.1'],
+    ['...', '- dependency-name: other\n...'],
+    ['updated-dependencies:', 'missing:'],
+    ['1.4.4', '1.6.0'],
+    ['1.5.0', '2.0.0'],
+    ['1.', '0.'],
+    ['node-forge', 'vue2-min'],
+  ]) {
+    const { head, codeql, verify } = indirectUpdate()
+    codeql.conclusion = 'success'
+    head.commit.message = head.commit.message.replaceAll(from, to)
+    expect(await verify()).toBeUndefined()
+  }
+})
+
+it('never treats other neutral checks or missing scans on manifest edits as success', async () => {
+  for (const change of [
+    { app: { slug: 'github-actions', id: 15368 } },
+    { app: { slug: 'github-advanced-security', id: 1 } },
+    { name: 'check (22)' },
+    { output: { title: '2 configurations not found', summary: 'other' } },
+    { output: { title: 'Analysis incomplete' } },
+    { conclusion: 'failure' },
+  ]) {
+    const { codeql, verify } = indirectUpdate()
+    Object.assign(codeql, change)
+    expect(await verify()).toBeUndefined()
+  }
+  const { checks, verify } = scenario()
+  checks.push(indirectUpdate().codeql)
+  expect(await verify()).toBeUndefined()
+})
+
+it('still requires the expected lockfile and successful CI for indirect updates', async () => {
+  const { head, checks, verify } = indirectUpdate()
+  checks[0].conclusion = 'failure'
+  expect(await verify()).toBeUndefined()
+  checks[0].conclusion = 'success'
+  head.files[0].filename = 'package.json'
+  expect(await verify()).toBeUndefined()
+})
+
+it('leaves direct non-patch versions and compatibility aliases for review', async () => {
   for (const target of ['8.4.0', '9.0.0', '8.3.3', '8.3.7-beta.1', '8.3.4']) {
     const { head, verify } = scenario()
     head.commit.message = head.commit.message.replace('8.3.7', target)
