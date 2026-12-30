@@ -8,15 +8,34 @@ const required = ['check (22)', 'check (24)']
 
 // Read the signed commit, not the editable PR title or release notes.
 function securityCandidate(commit, files) {
-  const bump = commit.message.match(
-    /^Bumps \[([@\w./-]+)\]\([^\n]+\) from (\d+\.\d+)\.(\d+) to \2\.(\d+)\.$/m,
+  const bumps = Array.from(
+    commit.message.matchAll(
+      /^Bumps \[([@\w./-]+)\]\([^\n]+\) from (\d+\.\d+\.\d+) to (\d+\.\d+\.\d+)\.$/gm,
+    ),
   )
-  if (!bump || Number(bump[4]) <= Number(bump[3])) return
-  const [, name, minor, before, after] = bump
+  if (bumps.length !== 1) return
+  const [, name, oldVersion, newVersion] = bumps[0]
   if (/^(vue|vue2|vue3)$|-min$/.test(name)) return
 
-  const oldVersion = `${minor}.${before}`
-  const newVersion = `${minor}.${after}`
+  const [major, minor, patch] = oldVersion.split('.').map(Number)
+  const [nextMajor, nextMinor, nextPatch] = newVersion.split('.').map(Number)
+  if (nextMajor !== major || nextMinor < minor) return
+  if (nextMinor === minor) {
+    if (nextPatch <= patch) return
+  } else {
+    // Only indirect dependencies in our private workspaces can cross a minor.
+    // Dependabot signs this metadata; a lock-only diff alone can also be direct.
+    const metadata = commit.message.split('\nupdated-dependencies:\n')
+    if (
+      !major ||
+      files.length !== 1 ||
+      metadata.length !== 2 ||
+      !metadata[1].startsWith(
+        `- dependency-name: ${name}\n  dependency-version: ${newVersion}\n  dependency-type: indirect\n...`,
+      )
+    )
+      return
+  }
   const lock = 'pnpm-lock.yaml'
   if (!files.some((file) => file.filename === lock)) return
   for (const file of files) {
@@ -36,7 +55,7 @@ function securityCandidate(commit, files) {
   return { name, oldVersion, newVersion }
 }
 
-function verifiedSecurityPatch(head, changedFiles, get) {
+function verifiedSecurityUpdate(head, changedFiles, get) {
   const { author, committer, commit, files } = get(head)
   if (
     author?.login !== bot ||
@@ -55,6 +74,21 @@ function verifiedSecurityPatch(head, changedFiles, get) {
       `advisories?ecosystem=npm&affects=${encodeURIComponent(`${update.name}@${version}`)}`,
     ).length
   return affected(update.oldVersion) > 0 && affected(update.newVersion) === 0
+}
+
+// A lockfile alone can leave both default CodeQL configurations untriggered.
+// The signed commit's file list must still match the lockfile policy above.
+function missingLockfileScans(check, pr) {
+  return (
+    pr.changed_files === 1 &&
+    check.name === 'CodeQL' &&
+    check.app?.slug === 'github-advanced-security' &&
+    check.app.id === 57789 &&
+    check.conclusion === 'neutral' &&
+    check.output?.title === '2 configurations not found' &&
+    check.output.summary?.includes('/language:actions') &&
+    check.output.summary.includes('/language:javascript-typescript')
+  )
 }
 
 // CodeQL and external checks can finish after the CI workflow_run event.
@@ -84,7 +118,10 @@ export async function eligiblePullRequest(run, repo, get, wait = delay) {
     if (
       total_count !== check_runs.length ||
       check_runs.some(
-        (check) => check.conclusion !== null && check.conclusion !== 'success',
+        (check) =>
+          check.conclusion !== null &&
+          check.conclusion !== 'success' &&
+          !missingLockfileScans(check, pr),
       )
     )
       return
@@ -102,7 +139,7 @@ export async function eligiblePullRequest(run, repo, get, wait = delay) {
       )
     )
       continue
-    if (verifiedSecurityPatch(head, pr.changed_files, get)) return number
+    if (verifiedSecurityUpdate(head, pr.changed_files, get)) return number
     return
   }
   console.log('Checks did not clear in time. Leaving for manual review.')
@@ -121,5 +158,6 @@ if (
       JSON.parse(execFileSync('gh', ['api', path], { encoding: 'utf8' })),
   )
   if (number) appendFileSync(GITHUB_OUTPUT, `number=${number}\n`)
-  else console.log('Not an eligible security patch. Leaving for manual review.')
+  else
+    console.log('Not an eligible security update. Leaving for manual review.')
 }
